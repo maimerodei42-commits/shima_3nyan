@@ -242,6 +242,10 @@
       </div>
     </div>
     <div class="flex flex-col items-end gap-3 pointer-events-auto">
+      <!-- あつきねこ専用：他メンバー最終ログイン位置情報ボタン -->
+      <button onclick="openMemberLocationModal()" id="btnMemberLocations" title="メンバーの最終ログイン位置" class="hidden bg-indigo-500 hover:bg-indigo-600 p-3 rounded-full shadow-lg text-white active:scale-95 transition">
+        <i data-lucide="users" class="w-5 h-5"></i>
+      </button>
       <button onclick="resetToDefaultBounds()" class="bg-white/95 p-3 rounded-full shadow-lg text-slate-600"><i data-lucide="home" class="w-5 h-5"></i></button>
       <button onclick="locateUser()" id="btnLocateUser" class="bg-white/95 p-3 rounded-full shadow-lg text-sky-600"><i data-lucide="locate-fixed" class="w-5 h-5"></i></button>
     </div>
@@ -326,6 +330,34 @@
     <span>みちのり</span>
   </button>
 </nav>
+
+<!-- あつきねこ専用：他メンバーの最終ログイン位置モーダル -->
+<div id="memberLocationModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[3500] hidden flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl shadow-xl max-w-sm w-full p-5 relative border border-indigo-100">
+    <button type="button" onclick="closeMemberLocationModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+    <h3 class="text-base font-extrabold text-indigo-700 flex items-center gap-1.5 mb-1">
+      <i data-lucide="users" class="w-4 h-4"></i> メンバーの最終ログイン位置
+    </h3>
+    <p class="text-[10px] text-slate-400 mb-3">あつきねこ限定表示：オフラインでも最後に記録された位置情報を確認できます</p>
+
+    <div class="flex items-center justify-between gap-2 mb-3">
+      <button type="button" onclick="toggleMemberMarkersVisibility()" id="btnToggleMemberMarkers" class="flex-1 py-2 px-3 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold text-xs">
+        マップピン表示: ON
+      </button>
+      <button type="button" onclick="refreshMemberLocationsManual()" class="py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center gap-1">
+        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>再取得
+      </button>
+    </div>
+
+    <div id="memberLocationList" class="space-y-2 text-xs max-h-64 overflow-y-auto">
+      <div class="text-center py-6 text-slate-400">読み込み中...</div>
+    </div>
+
+    <div class="pt-3 mt-3 border-t border-slate-100">
+      <button type="button" onclick="closeMemberLocationModal()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">閉じる</button>
+    </div>
+  </div>
+</div>
 
 <!-- 写真全画面拡大モーダル -->
 <div id="photoViewerModal" onclick="closePhotoViewer()" class="fixed inset-0 bg-black/90 backdrop-blur-sm z-[4500] hidden flex flex-col items-center justify-center p-4">
@@ -566,7 +598,7 @@
         </div>
 
         <ul class="space-y-1 text-[11px] text-slate-600">
-          <li>• <strong>✓ 行った ＆ ⭐ 評価・記録：</strong>訪れた場所で「⭐ 評価・記録」を押すと、3人それぞれの★評価・感想・食べた個数を記録でき、画面上部のグルメカウンターに自動加算されます（自分の評価は後から更新・削除も可能）。</li>
+          <li>• <strong>✓ 行った ＆ ⭐ 評価・記録：</strong>訪れた場所で「⭐ 評価・記録」を押すと、3人それぞれの★評価・感想・食べた個数（最大20個）を記録でき、画面上部のグルメカウンターに自動加算されます（自分の評価は後から更新・削除も可能）。</li>
           <li>• <strong>グルメ項目の追加・編集：</strong>カウンター右端の<strong>「⚙️ 編集」</strong>から、ジェラートやみかんなど新しい食べ物を追加したり、名前・絵文字を編集したりできます。</li>
         </ul>
       </section>
@@ -852,6 +884,21 @@
             <option value="3">3個</option>
             <option value="4">4個</option>
             <option value="5">5個</option>
+            <option value="6">6個</option>
+            <option value="7">7個</option>
+            <option value="8">8個</option>
+            <option value="9">9個</option>
+            <option value="10">10個</option>
+            <option value="11">11個</option>
+            <option value="12">12個</option>
+            <option value="13">13個</option>
+            <option value="14">14個</option>
+            <option value="15">15個</option>
+            <option value="16">16個</option>
+            <option value="17">17個</option>
+            <option value="18">18個</option>
+            <option value="19">19個</option>
+            <option value="20">20個</option>
           </select>
         </div>
       </div>
@@ -883,7 +930,7 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-  import { getFirestore, collection, addDoc, deleteDoc, doc, updateDoc, setDoc, onSnapshot, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+  import { getFirestore, collection, addDoc, deleteDoc, doc, updateDoc, setDoc, onSnapshot, getDocs, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyC7DjN_QqUtMRhQNjWLg6aam2KUqh0CeV0",
@@ -907,6 +954,12 @@
     { key: 'lemon', emoji: '🍋', name: 'レモン', isDefault: true }
   ];
 
+  const MEMBER_META = {
+    'ありねこ': { emoji: '😻', bg: '#fb7185' },
+    'ことみねこ': { emoji: '😺', bg: '#2dd4bf' },
+    'あつきねこ': { emoji: '😽', bg: '#6366f1' }
+  };
+
   window.foodCategories = [...DEFAULT_FOOD_CATEGORIES];
   window.currentUser = "";
   window.map = null;
@@ -929,11 +982,16 @@
   window.lastLocationUploadMs = 0;
   window.memberLocations = {};
   window.memberLocationMarkers = {};
+  window.showMemberMarkers = true;
 
   const CIRCLED_NUMS = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'];
   function toCircledNum(n) {
     const idx = Math.max(1, Math.min(10, parseInt(n) || 1)) - 1;
     return CIRCLED_NUMS[idx];
+  }
+
+  function isAtsukineko() {
+    return window.currentUser === 'あつきねこ';
   }
 
   function buildSortTime(dateStr, timeStr, orderNum) {
@@ -1092,6 +1150,17 @@
     window.currentUser = name; 
     document.getElementById('currentUserBadge').textContent = name; 
     document.getElementById('splashScreen').classList.add('hidden'); 
+
+    // あつきねこでログインした場合のみメンバー位置ボタンを表示
+    const btnMemberLoc = document.getElementById('btnMemberLocations');
+    if (btnMemberLoc) {
+      if (isAtsukineko()) {
+        btnMemberLoc.classList.remove('hidden');
+      } else {
+        btnMemberLoc.classList.add('hidden');
+      }
+    }
+
     initMap(); 
   };
 
@@ -1146,17 +1215,12 @@
   function renderOtherMembersLocations() {
     if (!window.map) return;
 
-    if (window.locationPressCount < 3) {
+    // あつきねこ以外、または非表示設定時は他メンバーのピンを完全に消去
+    if (!isAtsukineko() || !window.showMemberMarkers) {
       Object.values(window.memberLocationMarkers).forEach(m => window.map.removeLayer(m));
       window.memberLocationMarkers = {};
       return;
     }
-
-    const memberMeta = {
-      'ありねこ': { emoji: '😻', bg: '#fb7185' },
-      'ことみねこ': { emoji: '😺', bg: '#2dd4bf' },
-      'あつきねこ': { emoji: '😽', bg: '#6366f1' }
-    };
 
     const activeNames = new Set();
 
@@ -1165,8 +1229,10 @@
       if (!loc || typeof loc.lat !== 'number' || typeof loc.lng !== 'number') return;
 
       activeNames.add(name);
-      const meta = memberMeta[name] || { emoji: '🐱', bg: '#0ea5e9' };
-      const rel = formatRelativeTime(loc.updatedAt);
+      const meta = MEMBER_META[name] || { emoji: '🐱', bg: '#0ea5e9' };
+      const ts = loc.updatedAt || loc.lastLoginAt;
+      const rel = formatRelativeTime(ts);
+      const timeLbl = loc.timeLabel || loc.lastLoginTimeLabel || '';
       const html = `
         <div style="display:flex;flex-direction:column;align-items:center;transform:translateY(-8px);">
           <div style="background:${meta.bg};color:white;border:2.5px solid white;border-radius:9999px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 4px 10px rgba(0,0,0,0.3);">
@@ -1180,11 +1246,12 @@
       const icon = L.divIcon({
         html,
         className: '',
-        iconSize: [70, 52],
-        iconAnchor: [35, 26]
+        iconSize: [80, 52],
+        iconAnchor: [40, 26]
       });
 
-      const popupText = `<div class="text-xs font-bold text-slate-700">${meta.emoji} ${name}<div class="text-[10px] text-slate-400 font-normal mt-0.5">更新: ${loc.timeLabel || ''} (${rel})</div></div>`;
+      const loginInfo = loc.lastLoginTimeLabel ? `<div class="text-[10px] text-indigo-600 font-bold mt-0.5">最終ログイン: ${loc.lastLoginTimeLabel}</div>` : '';
+      const popupText = `<div class="text-xs font-bold text-slate-700">${meta.emoji} ${name}${loginInfo}<div class="text-[10px] text-slate-400 font-normal mt-0.5">最終位置更新: ${timeLbl} ${rel ? `(${rel})` : ''}</div></div>`;
 
       if (window.memberLocationMarkers[name]) {
         window.memberLocationMarkers[name].setLatLng([loc.lat, loc.lng]);
@@ -1205,8 +1272,151 @@
     });
   }
 
+  // あつきねこ専用：Firestoreから他メンバーの最終保存位置を取得
+  async function fetchMemberLocationsSnapshot() {
+    if (!isAtsukineko()) return;
+    try {
+      const snap = await getDocs(locationsCollection);
+      const locs = {};
+      snap.forEach(d => {
+        locs[d.id] = d.data();
+      });
+      window.memberLocations = locs;
+      renderOtherMembersLocations();
+      if (!document.getElementById('memberLocationModal').classList.contains('hidden')) {
+        renderMemberLocationList();
+      }
+    } catch (e) {}
+  }
+
+  function renderMemberLocationList() {
+    const listEl = document.getElementById('memberLocationList');
+    const toggleBtn = document.getElementById('btnToggleMemberMarkers');
+    if (toggleBtn) {
+      toggleBtn.textContent = window.showMemberMarkers ? 'マップピン表示: ON' : 'マップピン表示: OFF';
+      toggleBtn.className = window.showMemberMarkers
+        ? 'flex-1 py-2 px-3 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold text-xs'
+        : 'flex-1 py-2 px-3 rounded-xl bg-slate-100 text-slate-500 border border-slate-200 font-bold text-xs';
+    }
+    if (!listEl) return;
+
+    const otherMembers = ['ありねこ', 'ことみねこ'];
+    listEl.innerHTML = otherMembers.map(name => {
+      const loc = window.memberLocations[name];
+      const meta = MEMBER_META[name] || { emoji: '🐱', bg: '#0ea5e9' };
+      const st = getUserStyle(name);
+
+      if (!loc || typeof loc.lat !== 'number' || typeof loc.lng !== 'number') {
+        return `
+        <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between">
+          <div>
+            <div class="font-extrabold text-slate-700">${meta.emoji} ${name}</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">まだ位置情報の記録がありません</div>
+          </div>
+        </div>`;
+      }
+
+      const ts = loc.updatedAt || loc.lastLoginAt;
+      const rel = formatRelativeTime(ts);
+      const timeLbl = loc.timeLabel || loc.lastLoginTimeLabel || '不明';
+      const loginLbl = loc.lastLoginTimeLabel ? `最終ログイン: ${loc.lastLoginTimeLabel}` : `最終記録: ${timeLbl}`;
+
+      return `
+      <div class="p-3 rounded-2xl border ${st.card} flex items-center justify-between gap-2">
+        <div class="space-y-0.5 min-w-0">
+          <div class="font-extrabold text-slate-800 flex items-center gap-1.5">
+            <span>${meta.emoji} ${name}</span>
+            <span class="text-[10px] bg-white px-1.5 py-0.5 rounded-full border border-slate-200 text-slate-500 font-bold">${rel || ''}</span>
+          </div>
+          <div class="text-[10px] text-indigo-700 font-bold">${loginLbl}</div>
+          <div class="text-[10px] text-slate-500">位置更新: ${timeLbl}</div>
+        </div>
+        <button type="button" onclick="focusMemberOnMap('${name}')" class="shrink-0 bg-indigo-500 hover:bg-indigo-600 text-white px-2.5 py-1.5 rounded-xl font-bold text-[11px] flex items-center gap-1 shadow-xs">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>地図へ
+        </button>
+      </div>`;
+    }).join('');
+    lucide.createIcons();
+  }
+
+  window.openMemberLocationModal = async function() {
+    if (!isAtsukineko()) return;
+    document.getElementById('memberLocationModal').classList.remove('hidden');
+    renderMemberLocationList();
+    await fetchMemberLocationsSnapshot();
+  };
+
+  window.closeMemberLocationModal = () => document.getElementById('memberLocationModal').classList.add('hidden');
+
+  window.refreshMemberLocationsManual = async function() {
+    if (!isAtsukineko()) return;
+    await fetchMemberLocationsSnapshot();
+  };
+
+  window.toggleMemberMarkersVisibility = function() {
+    if (!isAtsukineko()) return;
+    window.showMemberMarkers = !window.showMemberMarkers;
+    renderOtherMembersLocations();
+    renderMemberLocationList();
+  };
+
+  window.focusMemberOnMap = function(name) {
+    if (!isAtsukineko()) return;
+    const loc = window.memberLocations[name];
+    if (!loc || !window.map) return;
+
+    window.showMemberMarkers = true;
+    renderOtherMembersLocations();
+    closeMemberLocationModal();
+    switchMainTab('map');
+    window.map.flyTo([loc.lat, loc.lng], 15);
+    const marker = window.memberLocationMarkers[name];
+    if (marker) {
+      setTimeout(() => marker.openPopup(), 350);
+    }
+  };
+
+  async function saveMyLocationToFirestore(lat, lng, accuracy, isLoginSave = false) {
+    if (!window.currentUser) return;
+    const now = Date.now();
+    const timeLabel = formatNowTimestamp();
+    const payload = {
+      user: window.currentUser,
+      lat,
+      lng,
+      accuracy,
+      timeLabel,
+      updatedAt: now
+    };
+    if (isLoginSave) {
+      payload.lastLoginTimeLabel = timeLabel;
+      payload.lastLoginAt = now;
+    }
+    try {
+      await setDoc(doc(locationsCollection, window.currentUser), payload, { merge: true });
+    } catch (e) {}
+  }
+
   function startBackgroundLocationSync() {
     if (!navigator.geolocation) return;
+
+    // ログイン直後に一度確実に最終ログイン位置を保存
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        const accuracy = Math.min(pos.coords.accuracy || 30, 300);
+        window.latestMyPosition = { lat, lng, accuracy };
+        window.lastLocationUploadMs = Date.now();
+        await saveMyLocationToFirestore(lat, lng, accuracy, true);
+      },
+      () => {},
+      {
+        enableHighAccuracy: true,
+        maximumAge: 60000,
+        timeout: 15000
+      }
+    );
 
     if (window.userWatchId !== null) {
       navigator.geolocation.clearWatch(window.userWatchId);
@@ -1227,16 +1437,7 @@
         const now = Date.now();
         if (window.currentUser && now - window.lastLocationUploadMs > 5000) {
           window.lastLocationUploadMs = now;
-          try {
-            await setDoc(doc(locationsCollection, window.currentUser), {
-              user: window.currentUser,
-              lat,
-              lng,
-              accuracy,
-              timeLabel: formatNowTimestamp(),
-              updatedAt: now
-            });
-          } catch (e) {}
+          await saveMyLocationToFirestore(lat, lng, accuracy, false);
         }
       },
       () => {},
@@ -1259,21 +1460,17 @@
       renderMyLocationOnMap(true);
     } else if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          window.latestMyPosition = {
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude,
-            accuracy: Math.min(pos.coords.accuracy || 30, 300)
-          };
+        async (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const accuracy = Math.min(pos.coords.accuracy || 30, 300);
+          window.latestMyPosition = { lat, lng, accuracy };
           renderMyLocationOnMap(true);
+          await saveMyLocationToFirestore(lat, lng, accuracy, false);
         },
         () => {},
         { enableHighAccuracy: true, timeout: 10000 }
       );
-    }
-
-    if (window.locationPressCount >= 3) {
-      renderOtherMembersLocations();
     }
   };
 
@@ -1333,16 +1530,22 @@
 
     startBackgroundLocationSync();
 
-    onSnapshot(locationsCollection, (snap) => {
-      const locs = {};
-      snap.forEach(d => {
-        locs[d.id] = d.data();
-      });
-      window.memberLocations = locs;
-      if (window.locationPressCount >= 3) {
+    // あつきねこでログインした場合のみ他メンバーの最終ログイン位置を取得・監視
+    if (isAtsukineko()) {
+      fetchMemberLocationsSnapshot();
+      onSnapshot(locationsCollection, (snap) => {
+        if (!isAtsukineko()) return;
+        const locs = {};
+        snap.forEach(d => {
+          locs[d.id] = d.data();
+        });
+        window.memberLocations = locs;
         renderOtherMembersLocations();
-      }
-    });
+        if (!document.getElementById('memberLocationModal').classList.contains('hidden')) {
+          renderMemberLocationList();
+        }
+      });
+    }
 
     onSnapshot(logsQuery, (snap) => {
       const logs = [];
@@ -2806,7 +3009,7 @@
       document.getElementById('evalRating').value = existingEval.rating || "5";
       document.getElementById('evalComment').value = existingEval.comment || "";
       document.getElementById('evalFoodType').value = existingEval.foodType || "";
-      document.getElementById('evalFoodCount').value = existingEval.foodCount || "1";
+      document.getElementById('evalFoodCount').value = String(existingEval.foodCount || "1");
       document.getElementById('evalEditNotice').classList.remove('hidden');
       document.getElementById('btnSubmitEval').textContent = "更新する";
       document.getElementById('deleteMyEvalWrapper').classList.remove('hidden');
