@@ -50,7 +50,7 @@
     z-index: 1500;
     background-color: #f8fafc;
     padding-top: var(--sat);
-    transition: opacity 0.2s ease, visibility 0.2s ease;
+    transition: opacity 0.16s ease, visibility 0.16s ease;
   }
   .panel-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
   .panel-visible { opacity: 1; visibility: visible; pointer-events: auto; }
@@ -122,7 +122,7 @@
   .hide-scrollbar::-webkit-scrollbar { display: none; }
   .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   @keyframes fadeIn { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
-  .animate-fade-in { animation: fadeIn 0.45s ease-out forwards; }
+  .animate-fade-in { animation: fadeIn 0.35s ease-out forwards; }
 
   /* ギャラリー用スタイル */
   .gallery-card {
@@ -132,6 +132,7 @@
     background-color: #0f172a;
     box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
     transition: transform 0.15s ease;
+    contain: content;
   }
   .gallery-card:active {
     transform: scale(0.98);
@@ -158,7 +159,6 @@
 <!-- タイトル画面 & メンバー選択 -->
 <div id="splashScreen" class="fixed inset-0 z-[9999] overflow-hidden bg-gradient-to-b from-sky-100 via-cyan-50 to-blue-100 flex flex-col items-center justify-center p-6 text-center">
   
-  <!-- ふわふわ浮かぶ大きめの絵文字たち -->
   <div class="floater anim-snow text-5xl sm:text-6xl top-5 left-5 opacity-85" style="animation-delay: 0s;">❄️</div>
   <div class="floater anim-float-1 text-6xl sm:text-7xl top-4 left-1/3" style="animation-delay: 0.4s;">⛩️</div>
   <div class="floater anim-float-2 text-6xl sm:text-7xl top-6 right-6" style="animation-delay: 0.8s;">🍋</div>
@@ -180,7 +180,6 @@
   <div class="floater anim-float-1 text-5xl sm:text-6xl bottom-4 left-1/2 -translate-x-1/2" style="animation-delay: 0.8s;">⛴️</div>
   <div class="floater anim-wave text-6xl sm:text-7xl bottom-2 right-4 opacity-90" style="animation-delay: 1.3s;">🌊</div>
 
-  <!-- メインタイトルカード -->
   <div id="splashTitle" class="relative z-10 space-y-4 animate-fade-in">
     <div class="inline-block bg-white/85 backdrop-blur-md px-7 py-6 rounded-[2rem] shadow-2xl border-2 border-white">
       <div class="text-4xl sm:text-5xl mb-2 tracking-widest drop-shadow-xs">😻 😺 😽</div>
@@ -193,7 +192,6 @@
     </div>
   </div>
 
-  <!-- メンバー選択ボックス -->
   <div id="userSelectBox" class="relative z-10 hidden space-y-5 animate-fade-in max-w-xs w-full bg-white/90 backdrop-blur-md p-6 rounded-3xl shadow-2xl border-2 border-white">
     <h2 class="text-lg font-extrabold text-slate-700 border-b border-sky-100 pb-2">あなたはだれ？</h2>
     <div class="flex flex-col gap-3">
@@ -220,6 +218,7 @@
         <span class="text-xl shrink-0">🍋</span>
         <h1 class="text-sm sm:text-base font-extrabold text-sky-600 m-0 truncate">しまねこトリオ 🐾</h1>
         <span id="currentUserBadge" class="text-[10px] bg-sky-100 text-sky-700 font-bold px-2 py-0.5 rounded-full shrink-0">未選択</span>
+        <span id="networkStatusBadge" class="hidden text-[9px] bg-amber-100 text-amber-800 font-extrabold px-1.5 py-0.5 rounded-full shrink-0">オフライン保存中</span>
       </div>
       <div class="flex items-center gap-1 shrink-0">
         <button id="btnSearchToggle" onclick="toggleSearch()" title="場所を検索" class="w-8 h-8 bg-sky-50 text-sky-600 rounded-full flex items-center justify-center border border-sky-100 active:scale-95 transition">
@@ -228,18 +227,16 @@
         <button onclick="openAddModal()" class="bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl shadow-sm transition flex items-center gap-1">
           <i data-lucide="plus-circle" class="w-4 h-4"></i><span>追加</span>
         </button>
-        <!-- 使い方ガイドボタン（画像図解付き） -->
         <button onclick="openGuideModal()" title="使い方・機能ガイド" class="w-8 h-8 bg-amber-50 text-amber-600 hover:bg-amber-100 rounded-full flex items-center justify-center border border-amber-200 active:scale-95 transition">
           <i data-lucide="help-circle" class="w-4 h-4"></i>
         </button>
-        <!-- 控えめな三本線メニュー（更新ログ履歴） -->
         <button onclick="openLogModal()" aria-label="メニュー" class="w-8 h-8 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full flex items-center justify-center active:scale-95 transition">
           <i data-lucide="menu" class="w-4 h-4"></i>
         </button>
       </div>
     </header>
 
-    <!-- グルメカウンター（項目追加・編集可能） -->
+    <!-- グルメカウンター -->
     <div class="bg-white/90 backdrop-blur shadow-sm rounded-xl p-2 flex items-center gap-2 border border-orange-100">
       <div id="foodCounterItems" class="flex gap-3 overflow-x-auto hide-scrollbar flex-1 items-center"></div>
       <button onclick="openFoodManageModal()" title="食べ物リストの追加・編集" class="shrink-0 bg-orange-50 hover:bg-orange-100 text-orange-600 border border-orange-200 rounded-lg px-2 py-1 text-[10px] font-extrabold flex items-center gap-1 active:scale-95 transition">
@@ -276,7 +273,7 @@
   </div>
 </div>
 
-<!-- タブ1：検討リストパネル（未定・候補スポットの取捨選択用） -->
+<!-- タブ1：検討リストパネル -->
 <div id="consider-panel" class="sub-panel flex flex-col panel-hidden border-t border-rose-200">
   <div class="p-4 bg-gradient-to-r from-rose-50 via-amber-50 to-orange-50 shadow-sm z-10 shrink-0 border-b border-rose-100">
     <div class="flex items-center justify-between mb-2">
@@ -298,7 +295,6 @@
         </button>
       </div>
     </div>
-    <!-- 絞り込みフィルター -->
     <div class="flex gap-1.5 overflow-x-auto hide-scrollbar pt-1" id="considerFilterContainer">
       <button onclick="setConsiderFilter('all')" class="consider-filter-btn bg-rose-500 text-white rounded-full px-3 py-1 text-[11px] font-bold shrink-0" data-filter="all">すべて</button>
       <button onclick="setConsiderFilter('gourmet')" class="consider-filter-btn bg-white text-slate-600 border border-rose-200 rounded-full px-3 py-1 text-[11px] font-bold shrink-0" data-filter="gourmet">🍽️ ご飯・カフェ</button>
@@ -309,7 +305,7 @@
   <div id="considerTimelineList" class="p-4 overflow-y-auto flex-1 space-y-3 pb-12 scroll-smooth"></div>
 </div>
 
-<!-- タブ3：みちのりタイムラインパネル（予約済み〜★1のみ） -->
+<!-- タブ3：みちのりタイムラインパネル -->
 <div id="timeline-panel" class="sub-panel flex flex-col panel-hidden border-t border-slate-200">
   <div class="p-4 bg-white shadow-sm z-10 shrink-0">
     <div class="flex items-center justify-between mb-3">
@@ -336,7 +332,7 @@
   <div id="routeTimelineList" class="p-4 overflow-y-auto flex-1 space-y-2 pb-12 scroll-smooth"></div>
 </div>
 
-<!-- タブ4：思い出ギャラリー（写真＆動画・自動再生・いいね優先Masonry・スポット写真も統合） -->
+<!-- タブ4：思い出ギャラリー -->
 <div id="gallery-panel" class="sub-panel flex flex-col panel-hidden border-t border-pink-200 bg-slate-50">
   <div class="p-4 bg-gradient-to-r from-pink-50 via-purple-50 to-sky-50 shadow-sm z-10 shrink-0 border-b border-pink-100">
     <div class="flex items-center justify-between mb-2">
@@ -344,7 +340,7 @@
         <h2 class="font-extrabold text-pink-600 text-base m-0 flex items-center gap-1.5">
           <i data-lucide="clapperboard" class="w-5 h-5 text-pink-500"></i>📸 思い出ギャラリー
         </h2>
-        <p class="text-[10px] text-slate-500 m-0">ピン登録写真＆動画・写真を共有！❤️いいねが多い順に上へ＆動画は自動再生</p>
+        <p class="text-[10px] text-slate-500 m-0">端末キャッシュで爆速表示！❤️いいね順＆動画自動再生</p>
       </div>
       <div class="flex items-center gap-1 shrink-0">
         <button onclick="openGalleryUploadModal()" class="bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl shadow-sm flex items-center gap-1 active:scale-95 transition">
@@ -358,14 +354,16 @@
         </button>
       </div>
     </div>
-    <!-- ギャラリー絞り込みフィルター -->
+    <!-- ギャラリー絞り込みフィルター & 省通信トグル -->
     <div class="flex items-center justify-between gap-2 pt-1">
       <div class="flex gap-1.5 overflow-x-auto hide-scrollbar" id="galleryFilterContainer">
         <button onclick="setGalleryFilter('all')" class="gallery-filter-btn bg-pink-500 text-white rounded-full px-3 py-1 text-[11px] font-bold shrink-0" data-filter="all">すべて</button>
         <button onclick="setGalleryFilter('video')" class="gallery-filter-btn bg-white text-slate-600 border border-pink-200 rounded-full px-3 py-1 text-[11px] font-bold shrink-0" data-filter="video">🎬 動画</button>
         <button onclick="setGalleryFilter('image')" class="gallery-filter-btn bg-white text-slate-600 border border-pink-200 rounded-full px-3 py-1 text-[11px] font-bold shrink-0" data-filter="image">📷 写真</button>
       </div>
-      <span class="text-[10px] font-bold text-pink-600 bg-white/90 px-2 py-0.5 rounded-full border border-pink-200 shrink-0">❤️ 人気順</span>
+      <button id="btnDataSaverToggle" onclick="toggleGalleryDataSaver()" class="text-[10px] font-extrabold px-2.5 py-1 rounded-full border shrink-0 transition active:scale-95 bg-white text-slate-600 border-pink-200">
+        ⚡ 標準再生
+      </button>
     </div>
   </div>
 
@@ -375,7 +373,7 @@
   </div>
 </div>
 
-<!-- 下部4タブナビゲーション：検討リスト・マップ・みちのり・思い出 -->
+<!-- 下部4タブナビゲーション -->
 <nav id="bottom-nav" class="bg-white shadow-[0_-2px_15px_rgba(0,0,0,0.06)] border-t border-sky-100 flex pointer-events-auto">
   <button onclick="switchMainTab('consider')" id="navBtnConsider" class="flex-1 py-2 flex flex-col items-center justify-center gap-0.5 text-slate-400 font-bold text-[10px] relative">
     <div class="relative">
@@ -408,7 +406,7 @@
     <h3 class="text-base font-extrabold text-pink-600 mb-1 flex items-center gap-1.5">
       <i data-lucide="upload-cloud" class="w-5 h-5"></i> 写真・動画をギャラリーに追加
     </h3>
-    <p class="text-[10px] text-slate-400 mb-3">縦・横どちらの向きも自動で綺麗にレイアウトされます（動画は100MBまで対応）</p>
+    <p class="text-[10px] text-slate-400 mb-3">自動軽量化＋端末キャッシュ対応（動画は100MBまで対応）</p>
 
     <form id="galleryUploadForm" onsubmit="submitGalleryUpload(event)" class="space-y-3 text-xs">
       <div class="bg-pink-50/70 p-3 rounded-2xl border-2 border-dashed border-pink-200 text-center space-y-2">
@@ -419,7 +417,6 @@
         </label>
         <input type="file" id="galleryFileInput" accept="image/*,video/*" class="hidden">
 
-        <!-- プレビュー表示エリア -->
         <div id="galleryUploadPreviewBox" class="hidden relative mt-2 bg-slate-900 rounded-xl overflow-hidden flex items-center justify-center max-h-60">
           <img id="galleryPreviewImg" class="hidden max-h-60 w-auto object-contain mx-auto">
           <video id="galleryPreviewVideo" class="hidden max-h-60 w-auto object-contain mx-auto" autoplay muted loop playsinline></video>
@@ -444,7 +441,6 @@
         </select>
       </div>
 
-      <!-- 進捗表示 -->
       <div id="galleryUploadProgressBox" class="hidden space-y-1 bg-sky-50 p-2.5 rounded-xl border border-sky-200">
         <div class="flex justify-between text-[11px] font-bold text-sky-700">
           <span id="galleryUploadProgressText">アップロード準備中...</span>
@@ -463,9 +459,8 @@
   </div>
 </div>
 
-<!-- ギャラリー：全画面ビューアモーダル（画像・動画共通） -->
+<!-- ギャラリー：全画面ビューアモーダル -->
 <div id="galleryViewerModal" onclick="closeGalleryViewer()" class="fixed inset-0 bg-black/95 backdrop-blur-md z-[4600] hidden flex flex-col justify-between p-4">
-  <!-- 上部バー -->
   <div class="flex items-center justify-between gap-2 z-10 pt-2" onclick="event.stopPropagation()">
     <div id="gvHeaderInfo" class="flex items-center gap-2 min-w-0"></div>
     <button type="button" onclick="closeGalleryViewer()" aria-label="閉じる" class="bg-white/15 hover:bg-white/25 text-white rounded-full p-2 backdrop-blur-md shrink-0">
@@ -473,17 +468,15 @@
     </button>
   </div>
 
-  <!-- 中央メディア表示 -->
   <div class="flex-1 flex items-center justify-center my-3 min-h-0 relative" onclick="event.stopPropagation()">
     <img id="gvImage" src="" alt="全画面画像" class="hidden max-w-full max-h-[72vh] object-contain rounded-xl shadow-2xl">
     <video id="gvVideo" src="" controls autoplay loop playsinline class="hidden max-w-full max-h-[72vh] object-contain rounded-xl shadow-2xl bg-black"></video>
-    <div id="gvVideoLoading" class="hidden text-white/80 text-xs font-bold flex flex-col items-center gap-2">
-      <i data-lucide="loader" class="w-7 h-7 animate-spin"></i>
-      <span>動画を読み込み中...</span>
+    <div id="gvVideoLoading" class="hidden text-white/90 text-xs font-bold flex flex-col items-center gap-2 bg-white/10 px-5 py-4 rounded-2xl backdrop-blur-md">
+      <i data-lucide="loader" class="w-7 h-7 animate-spin text-pink-400"></i>
+      <span id="gvVideoLoadingText">動画を読み込み中...</span>
     </div>
   </div>
 
-  <!-- 下部キャプション＆アクションバー -->
   <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3 text-white space-y-2 z-10 mb-2" onclick="event.stopPropagation()">
     <div id="gvCaption" class="text-xs font-bold leading-relaxed break-words"></div>
     <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/10">
@@ -539,7 +532,7 @@
   <p class="text-white/70 text-[11px] mt-3">背景または✕をタップで閉じる</p>
 </div>
 
-<!-- 画像図解付き 網羅的機能ガイド モーダル -->
+<!-- 使い方ガイド モーダル -->
 <div id="guideModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[3600] hidden flex items-center justify-center p-3">
   <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-5 relative max-h-[88vh] flex flex-col border-2 border-amber-100">
     <button type="button" onclick="closeGuideModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 bg-slate-100 rounded-full p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -549,10 +542,9 @@
         🐾 しまねこトリオ旅マップ 完全ガイド
       </div>
       <h3 class="text-base font-extrabold text-slate-800">このアプリの機能と使い方</h3>
-      <p class="text-[11px] text-slate-500">ありねこ・ことみねこ・あつきねこの3人でリアルタイムに同時編集できる旅のしおりマップです。</p>
+      <p class="text-[11px] text-slate-500">端末内キャッシュ搭載で、電波が弱い海沿いやフェリーでも爆速表示します。</p>
     </div>
 
-    <!-- 目次ジャンプチップ -->
     <div class="flex gap-1.5 overflow-x-auto hide-scrollbar pb-2 mb-2 border-b border-slate-100 shrink-0 text-[10px] font-bold">
       <a href="#guide-sec-1" class="bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full shrink-0">① 4つの画面</a>
       <a href="#guide-sec-2" class="bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full shrink-0">② ピン追加</a>
@@ -561,152 +553,72 @@
       <a href="#guide-sec-5" class="bg-purple-50 text-purple-700 border border-purple-200 px-2.5 py-1 rounded-full shrink-0">⑤ 移動手段・線路</a>
       <a href="#guide-sec-6" class="bg-orange-50 text-orange-700 border border-orange-200 px-2.5 py-1 rounded-full shrink-0">⑥ グルメ・評価</a>
       <a href="#guide-sec-7" class="bg-pink-50 text-pink-700 border border-pink-200 px-2.5 py-1 rounded-full shrink-0">⑦ ギャラリー</a>
-      <a href="#guide-sec-8" class="bg-slate-100 text-slate-700 border border-slate-200 px-2.5 py-1 rounded-full shrink-0">⑧ 更新ログ</a>
     </div>
 
-    <!-- スクロール本文 -->
     <div class="overflow-y-auto flex-1 space-y-5 pr-1 text-xs leading-relaxed">
-
-      <!-- セクション1：4つのタブの役割 -->
-      <section id="guide-sec-1" class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 space-y-2.5">
+      <section id="guide-sec-1" class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 space-y-2">
         <div class="font-extrabold text-sm text-sky-700 flex items-center gap-1.5">
           <span class="bg-sky-600 text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-[11px]">1</span>
           画面下の4つのタブの使い分け
         </div>
-
-        <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-2xs">
-          <svg viewBox="0 0 320 115" class="w-full h-auto">
-            <rect x="8" y="6" width="304" height="62" rx="10" fill="#e0f2fe" stroke="#bae6fd"/>
-            <path d="M20 52 Q95 25 160 40 T300 22" fill="none" stroke="#0284c7" stroke-width="3" stroke-dasharray="5,4"/>
-            <circle cx="85" cy="34" r="13" fill="#38bdf8" stroke="white" stroke-width="2"/>
-            <text x="85" y="39" text-anchor="middle" font-size="13">🚴</text>
-            <text x="85" y="58" text-anchor="middle" font-size="8" font-weight="bold" fill="#0369a1">確定ルート(水色)</text>
-            <circle cx="225" cy="28" r="13" fill="#ef4444" stroke="white" stroke-width="2"/>
-            <text x="225" y="33" text-anchor="middle" font-size="13">🦪</text>
-            <text x="225" y="53" text-anchor="middle" font-size="8" font-weight="bold" fill="#b91c1c">検討候補(赤色)</text>
-            <rect x="8" y="74" width="304" height="34" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
-            <rect x="12" y="77" width="71" height="28" rx="6" fill="#ffe4e6"/>
-            <text x="47.5" y="94" text-anchor="middle" font-size="8" font-weight="bold" fill="#e11d48">✨ 検討</text>
-            <rect x="87" y="77" width="71" height="28" rx="6" fill="#e0f2fe"/>
-            <text x="122.5" y="94" text-anchor="middle" font-size="8" font-weight="bold" fill="#0284c7">🗺️ マップ</text>
-            <rect x="162" y="77" width="71" height="28" rx="6" fill="#f1f5f9"/>
-            <text x="197.5" y="94" text-anchor="middle" font-size="8" font-weight="bold" fill="#334155">🛤️ みちのり</text>
-            <rect x="237" y="77" width="71" height="28" rx="6" fill="#fce7f3"/>
-            <text x="272.5" y="94" text-anchor="middle" font-size="8" font-weight="bold" fill="#db2777">🎬 ギャラリー</text>
-          </svg>
-        </div>
-
         <ul class="space-y-1.5 text-[11px] text-slate-600">
           <li><strong class="text-rose-600">①「検討リスト」：</strong>「まだ行くか未定・3人で相談したい候補」を入れて取捨選択する画面です。</li>
           <li><strong class="text-sky-600">②「マップ」：</strong>全てのピンを地図で俯瞰します。<span class="text-rose-500 font-bold">赤色ピン＝検討リスト</span>、<span class="text-sky-500 font-bold">水色ピン＝みちのり確定</span>、<span class="text-pink-500 font-bold">ピンクピン＝✓行った済み</span>です。</li>
           <li><strong class="text-slate-800">③「みちのり」：</strong>採用された本命スポットだけが時間順に並び、移動ルート線や距離・所要時間が自動計算されます。</li>
-          <li><strong class="text-pink-600">④「ギャラリー」：</strong>スポットに登録した写真や旅の動画・写真をSNS風に保存・自動再生し、❤️いいね順で盛り上がれる思い出アルバムです。</li>
+          <li><strong class="text-pink-600">④「ギャラリー」：</strong>スポット写真や旅の動画・写真を保存・再生。一度読んだ動画は端末にキャッシュされるため次回以降は通信ゼロで即再生されます。</li>
         </ul>
       </section>
 
-      <!-- セクション2：スポットの追加・写真・URL -->
-      <section id="guide-sec-2" class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 space-y-2.5">
+      <section id="guide-sec-2" class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 space-y-2">
         <div class="font-extrabold text-sm text-sky-700 flex items-center gap-1.5">
           <span class="bg-sky-600 text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-[11px]">2</span>
-          スポットの追加方法（3通り）＆写真・URL添付
+          スポットの追加方法 ＆ 写真・URL添付
         </div>
-        <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-2xs">
-          <svg viewBox="0 0 320 92" class="w-full h-auto">
-            <rect x="6" y="8" width="96" height="76" rx="10" fill="#f0f9ff" stroke="#7dd3fc"/>
-            <text x="54" y="32" text-anchor="middle" font-size="18">👆🗺️</text>
-            <text x="54" y="50" text-anchor="middle" font-size="9" font-weight="bold" fill="#0369a1">地図を直接タップ</text>
-            <text x="54" y="64" text-anchor="middle" font-size="7.5" fill="#64748b">タップした地点に</text>
-            <text x="54" y="74" text-anchor="middle" font-size="7.5" fill="#64748b">そのままピン作成</text>
-
-            <rect x="112" y="8" width="96" height="76" rx="10" fill="#f0f9ff" stroke="#7dd3fc"/>
-            <text x="160" y="32" text-anchor="middle" font-size="18">🔍🏢</text>
-            <text x="160" y="50" text-anchor="middle" font-size="9" font-weight="bold" fill="#0369a1">虫眼鏡で地名検索</text>
-            <text x="160" y="64" text-anchor="middle" font-size="7.5" fill="#64748b">施設名を入力して</text>
-            <text x="160" y="74" text-anchor="middle" font-size="7.5" fill="#64748b">「ピンを打つ」</text>
-
-            <rect x="218" y="8" width="96" height="76" rx="10" fill="#fff1f2" stroke="#fda4af"/>
-            <text x="266" y="32" text-anchor="middle" font-size="18">➕💡</text>
-            <text x="266" y="50" text-anchor="middle" font-size="9" font-weight="bold" fill="#be123c">「追加 / 候補追加」</text>
-            <text x="266" y="64" text-anchor="middle" font-size="7.5" fill="#64748b">右上ボタンから</text>
-            <text x="266" y="74" text-anchor="middle" font-size="7.5" fill="#64748b">詳細を入力して保存</text>
-          </svg>
-        </div>
-        <ul class="space-y-1 text-[11px] text-slate-600">
-          <li>• <strong>行きたい度：</strong>登録時に<strong>「💡 検討リストへ！」</strong>を選ぶと赤ピン＆検討リストへ、<strong>「✅ 予約済み / ★★★〜★☆☆」</strong>を選ぶと水色ピン＆みちのりへ入ります。</li>
-          <li>• <strong>写真＆複数URL：</strong>スマホの写真を添付すると自動で軽量リサイズして共有され、ギャラリーにも自動で並びます。参考URLは入力すると次の入力枠が自動で増えます。</li>
-        </ul>
+        <p class="text-[11px] text-slate-600">地図の直接タップ、虫眼鏡検索、右上の「追加」ボタンから登録できます。添付した写真は自動で軽量圧縮され、ギャラリーにも自動連携されます。</p>
       </section>
 
-      <!-- セクション3：検討リストでの相談＆採用 -->
-      <section id="guide-sec-3" class="bg-rose-50/60 rounded-2xl p-3.5 border border-rose-200 space-y-2.5">
+      <section id="guide-sec-3" class="bg-rose-50/60 rounded-2xl p-3.5 border border-rose-200 space-y-2">
         <div class="font-extrabold text-sm text-rose-600 flex items-center gap-1.5">
           <span class="bg-rose-500 text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-[11px]">3</span>
-          検討リスト（赤ピン）での相談 ＆ みちのりへの採用
+          検討リストでの相談 ＆ みちのりへの採用
         </div>
-        <ul class="space-y-1 text-[11px] text-slate-600">
-          <li>• <strong>ジャンル絞り込み：</strong>上部の「すべて / 🍽️ ご飯・カフェ / 🚴 観光 / 🏨 宿」で候補を絞り込めます。</li>
-          <li>• <strong>👍 行きたい！投票：</strong>各メンバーが「👍 行きたい！」を押すと名前バッジが付き、3人の人気度がひと目で分かります。</li>
-          <li>• <strong>✨ みちのりへ採用：</strong>決まったら「✨ みちのりへ採用」を押して日時と優先度を選ぶだけで本ルートへ移動します。</li>
-        </ul>
+        <p class="text-[11px] text-slate-600">「👍 行きたい！」投票で人気度を確認し、「✨ みちのりへ採用」を押すと本ルートへ移動します。</p>
       </section>
 
-      <!-- セクション4：みちのりタイムラインと同時間の順番変更 -->
-      <section id="guide-sec-4" class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 space-y-2.5">
+      <section id="guide-sec-4" class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 space-y-2">
         <div class="font-extrabold text-sm text-sky-700 flex items-center gap-1.5">
           <span class="bg-sky-600 text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-[11px]">4</span>
           みちのりタイムライン ＆ 同じ時間の順番入れ替え（①②）
         </div>
-        <ul class="space-y-1 text-[11px] text-slate-600">
-          <li>• <strong>日程タブ切り替え：</strong>11/30〜12/03のタブを切り替えると、その日のルート線だけがマップに描かれます。</li>
-          <li>• <strong>同じ時間の順番変更（①②）：</strong>同じ日付・同じ時刻に複数の予定がある場合、時間の横に<strong>「①」「②」と「↑ ↓」ボタン</strong>が自動出現します。タップするだけで順番と地図のルート線が即座に入れ替わります。</li>
-        </ul>
+        <p class="text-[11px] text-slate-600">同じ時間に複数の予定がある場合、「①」「②」の横の「↑ ↓」ボタンで順番とルート線を即座に入れ替えられます。</p>
       </section>
 
-      <!-- セクション5：移動手段と電車の線路ルート -->
-      <section id="guide-sec-5" class="bg-purple-50/50 rounded-2xl p-3.5 border border-purple-200 space-y-2.5">
+      <section id="guide-sec-5" class="bg-purple-50/50 rounded-2xl p-3.5 border border-purple-200 space-y-2">
         <div class="font-extrabold text-sm text-purple-700 flex items-center gap-1.5">
           <span class="bg-purple-600 text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-[11px]">5</span>
-          スポット間の移動手段 ＆ 鉄道の線路ルート表示
+          移動手段 ＆ 鉄道の線路ルート表示
         </div>
-        <p class="text-[11px] text-slate-600">徒歩・自転車・電車（発車駅と到着駅を検索すると線路上に紫ラインを描画）・シェアカー・飛行機を切り替えると、道のり距離と所要時間が自動計算されます。</p>
+        <p class="text-[11px] text-slate-600">徒歩・自転車・電車（発車駅と到着駅を検索して線路上に紫ラインを描画）・シェアカー・飛行機を切り替えると距離と時間を自動計算します。</p>
       </section>
 
-      <!-- セクション6：行ったチェック＆グルメカウンター -->
-      <section id="guide-sec-6" class="bg-orange-50/60 rounded-2xl p-3.5 border border-orange-200 space-y-2.5">
+      <section id="guide-sec-6" class="bg-orange-50/60 rounded-2xl p-3.5 border border-orange-200 space-y-2">
         <div class="font-extrabold text-sm text-orange-700 flex items-center gap-1.5">
           <span class="bg-orange-500 text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-[11px]">6</span>
           「✓ 行った」＆ 複数種類のグルメ同時記録・カウンター
         </div>
-        <ul class="space-y-1 text-[11px] text-slate-600">
-          <li>• <strong>✓ 行った ＆ ⭐ 評価・記録：</strong>訪れた場所で3人それぞれの★評価・感想・食べたものを記録できます。「＋ 別の食べ物を追加」で1回の評価で複数種類のグルメを同時にカウントできます。</li>
-          <li>• <strong>グルメ項目の追加・編集：</strong>カウンター右端の<strong>「⚙️ 編集」</strong>から新しい食べ物を追加したり編集したりできます。</li>
-        </ul>
+        <p class="text-[11px] text-slate-600">1回の評価で複数種類のグルメを同時にカウントでき、上部のグルメカウンターに自動集計されます。</p>
       </section>
 
-      <!-- セクション7：思い出ギャラリー -->
       <section id="guide-sec-7" class="bg-pink-50/70 rounded-2xl p-3.5 border border-pink-200 space-y-2">
         <div class="font-extrabold text-sm text-pink-600 flex items-center gap-1.5">
           <span class="bg-pink-500 text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-[11px]">7</span>
-          思い出ギャラリー（写真・動画100MB・自動再生・❤️いいね順）
+          思い出ギャラリー（高速キャッシュ ＆ 省通信モード）
         </div>
         <ul class="space-y-1 text-[11px] text-slate-600">
-          <li>• <strong>スポット写真も自動連携：</strong>ピンに添付された写真もギャラリーに自動で並びます。さらに右上の「＋投稿」から写真や動画（最大100MB・縦横どちらでもOK）を追加できます。</li>
-          <li>• <strong>動画の常時自動再生：</strong>画面に表示されている動画はミュートで自動的にループ再生され続けます。</li>
-          <li>• <strong>1人1いいねで人気順表示：</strong>各メンバーが1回ずつ❤️いいねでき、いいね合計が多い投稿ほど優先的に上へ上がります。</li>
+          <li>• <strong>端末内永続キャッシュ：</strong>一度読んだ動画はブラウザを閉じても端末内に残るため、次回以降は通信ゼロで即再生されます。</li>
+          <li>• <strong>⚡ 標準再生 / 🍃 省通信切替：</strong>電波が特に弱い時は右上の切替ボタンで「🍃 省通信」にすると、タップした動画だけを読み込めます。</li>
         </ul>
       </section>
-
-      <!-- セクション8：三本線メニューの更新ログ -->
-      <section id="guide-sec-8" class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 space-y-1.5">
-        <div class="font-extrabold text-sm text-slate-700 flex items-center gap-1.5">
-          <span class="bg-slate-600 text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-[11px]">8</span>
-          三本線メニュー（≡）の更新ログ履歴
-        </div>
-        <p class="text-[11px] text-slate-600">
-          画面右上の<strong>「≡（三本線）」</strong>をタップすると、「いつ・誰が・どのスポットやギャラリーを追加・編集・評価したか」の操作履歴をいつでも確認できます。
-        </p>
-      </section>
-
     </div>
 
     <div class="pt-3 mt-2 border-t border-slate-100 shrink-0">
@@ -785,7 +697,6 @@
         <p id="priorityHelpText" class="text-[10px] text-rose-500 font-bold mt-1 hidden">※ 赤ピンで地図に表示され、左の「検討リスト」に入ります</p>
       </div>
 
-      <!-- 日付・時間 -->
       <div class="grid grid-cols-2 gap-2">
         <div>
           <label class="block font-bold text-slate-600 mb-1">日付（目安）</label>
@@ -802,16 +713,14 @@
         </div>
       </div>
 
-      <!-- 同時間内の順番（①②③）現在の予定タイトル付き -->
       <div>
         <label class="block font-bold text-sky-700 mb-1">同じ時間内の順番 ①②（現在の予定を確認しながら選択）</label>
         <select id="spotOrder" class="w-full border border-sky-200 rounded-xl p-2.5 bg-sky-50/70 font-bold text-sky-800"></select>
       </div>
 
-      <!-- 写真添付エリア -->
       <div class="bg-sky-50/70 p-2.5 rounded-xl border border-sky-100">
         <label class="block font-bold text-sky-700 mb-1.5 flex items-center gap-1">
-          <i data-lucide="camera" class="w-3.5 h-3.5"></i> 写真を貼り付ける (自動でギャラリーにも表示)
+          <i data-lucide="camera" class="w-3.5 h-3.5"></i> 写真を貼り付ける (自動軽量化＆ギャラリー連携)
         </label>
         <input type="file" id="spotPhotoInput" accept="image/*" class="w-full text-[11px] text-slate-500 file:mr-2 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-sky-500 file:text-white">
         <div id="photoPreviewBox" class="mt-2 hidden relative">
@@ -963,7 +872,6 @@
     <form onsubmit="submitEvaluation(event)" class="space-y-3 text-xs">
       <input type="hidden" id="evalSpotId">
       
-      <!-- 複数種類のグルメ同時選択エリア -->
       <div class="bg-orange-50 p-3 rounded-xl border border-orange-100 space-y-2">
         <div class="flex items-center justify-between">
           <label class="block font-bold text-orange-700">🥞 食べたものを記録 (複数種類OK)</label>
@@ -1001,7 +909,23 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-  import { getFirestore, collection, addDoc, deleteDoc, doc, getDoc, updateDoc, setDoc, onSnapshot, getDocs, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+  import {
+    initializeFirestore,
+    persistentLocalCache,
+    persistentMultipleTabManager,
+    collection,
+    addDoc,
+    deleteDoc,
+    doc,
+    getDoc,
+    updateDoc,
+    setDoc,
+    onSnapshot,
+    getDocs,
+    query,
+    orderBy,
+    limit
+  } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyC7DjN_QqUtMRhQNjWLg6aam2KUqh0CeV0",
@@ -1009,7 +933,15 @@
     projectId: "shimanaminyan-c30e6"
   };
   const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
+
+  // ★ 高速化1: Firestoreの永続ローカルキャッシュ（IndexedDB）を有効化
+  // 電波が弱い・オフライン環境でも前回取得したピン・タイムライン・ギャラリーを0msで即座に描画
+  const db = initializeFirestore(app, {
+    localCache: persistentLocalCache({
+      tabManager: persistentMultipleTabManager()
+    })
+  });
+
   const pinsCollection = collection(db, "pins");
   const logsCollection = collection(db, "logs");
   const locationsCollection = collection(db, "locations");
@@ -1020,6 +952,78 @@
   const logsQuery = query(logsCollection, orderBy("createdAt", "desc"), limit(80));
   const galleryQuery = query(galleryCollection, orderBy("createdAt", "desc"));
   const foodConfigDocRef = doc(db, "settings", "foodCategories");
+
+  // ========================================================
+  // ★ 高速化2: 動画Blob専用の端末内永続キャッシュ（IndexedDB）
+  // 一度ダウンロードした動画はリロード・再起動後も通信不要で即座に再生
+  // ========================================================
+  const MEDIA_DB_NAME = "shimaneko_media_cache_v1";
+  const MEDIA_STORE_NAME = "videos";
+  let mediaDbPromise = null;
+
+  function openMediaCacheDB() {
+    if (mediaDbPromise) return mediaDbPromise;
+    mediaDbPromise = new Promise((resolve) => {
+      if (!window.indexedDB) {
+        resolve(null);
+        return;
+      }
+      const req = indexedDB.open(MEDIA_DB_NAME, 1);
+      req.onupgradeneeded = (e) => {
+        const idb = e.target.result;
+        if (!idb.objectStoreNames.contains(MEDIA_STORE_NAME)) {
+          idb.createObjectStore(MEDIA_STORE_NAME);
+        }
+      };
+      req.onsuccess = (e) => resolve(e.target.result);
+      req.onerror = () => resolve(null);
+    });
+    return mediaDbPromise;
+  }
+
+  async function getCachedVideoBlob(mediaId) {
+    try {
+      const idb = await openMediaCacheDB();
+      if (!idb) return null;
+      return await new Promise((resolve) => {
+        const tx = idb.transaction(MEDIA_STORE_NAME, "readonly");
+        const store = tx.objectStore(MEDIA_STORE_NAME);
+        const req = store.get(mediaId);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function putCachedVideoBlob(mediaId, blob) {
+    try {
+      const idb = await openMediaCacheDB();
+      if (!idb || !blob) return;
+      await new Promise((resolve) => {
+        const tx = idb.transaction(MEDIA_STORE_NAME, "readwrite");
+        const store = tx.objectStore(MEDIA_STORE_NAME);
+        const req = store.put(blob, mediaId);
+        req.onsuccess = () => resolve(true);
+        req.onerror = () => resolve(false);
+      });
+    } catch (e) {}
+  }
+
+  async function deleteCachedVideoBlob(mediaId) {
+    try {
+      const idb = await openMediaCacheDB();
+      if (!idb) return;
+      await new Promise((resolve) => {
+        const tx = idb.transaction(MEDIA_STORE_NAME, "readwrite");
+        const store = tx.objectStore(MEDIA_STORE_NAME);
+        const req = store.delete(mediaId);
+        req.onsuccess = () => resolve(true);
+        req.onerror = () => resolve(false);
+      });
+    } catch (e) {}
+  }
 
   const DEFAULT_FOOD_CATEGORIES = [
     { key: 'okonomi', emoji: '🥞', name: 'お好み焼き', isDefault: true },
@@ -1068,11 +1072,15 @@
   window.galleryFilter = "all";
   window.videoBlobUrlCache = {};
   window.videoLoadingPromises = {};
+  window.videoProgressMap = {};
   window.galleryObserver = null;
   window.selectedGalleryFile = null;
   window.selectedGalleryMeta = null;
   window.currentViewerMediaId = null;
   window.spotImageDimensionsCache = {};
+  window.galleryDataSaver = false; // 省通信モード（弱電波自動検知または手動切替）
+  window.activeVideoDownloadQueue = [];
+  window.isDownloadingVideoQueue = false;
 
   const CIRCLED_NUMS = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'];
   function toCircledNum(n) {
@@ -1132,7 +1140,6 @@
       .replace(/'/g, '&#039;');
   }
 
-  // 評価レコードから食べ物配列を取り出すヘルパー（複数種類対応＆旧データ互換）
   function extractFoodsFromEval(ev) {
     if (!ev) return [];
     if (Array.isArray(ev.foods) && ev.foods.length > 0) {
@@ -1167,7 +1174,7 @@
   function saveCache(storageKey, cacheObj) {
     try {
       const keys = Object.keys(cacheObj);
-      if (keys.length > 60) {
+      if (keys.length > 80) {
         delete cacheObj[keys[0]];
       }
       localStorage.setItem(storageKey, JSON.stringify(cacheObj));
@@ -1177,7 +1184,59 @@
   window.routeCache = loadCache("shimaneko_route_cache_v2");
   window.railCache = loadCache("shimaneko_rail_cache_v2");
 
-  // 写真全画面ビューア関数（スポット用）
+  // 通信状態・弱電波検知の初期化
+  function initNetworkMonitor() {
+    const badge = document.getElementById('networkStatusBadge');
+    const updateNetUI = () => {
+      const isOffline = !navigator.onLine;
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      const isSlow = conn && (conn.saveData || conn.effectiveType === '2g' || conn.effectiveType === 'slow-2g' || (conn.downlink && conn.downlink < 1.2));
+
+      if (badge) {
+        if (isOffline) {
+          badge.textContent = "圏外・オフライン表示";
+          badge.classList.remove('hidden');
+        } else if (isSlow) {
+          badge.textContent = "弱電波・省データ中";
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+
+      if (isSlow || isOffline) {
+        window.galleryDataSaver = true;
+        updateDataSaverButtonUI();
+      }
+    };
+
+    window.addEventListener('online', updateNetUI);
+    window.addEventListener('offline', updateNetUI);
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (conn && conn.addEventListener) {
+      conn.addEventListener('change', updateNetUI);
+    }
+    updateNetUI();
+  }
+
+  function updateDataSaverButtonUI() {
+    const btn = document.getElementById('btnDataSaverToggle');
+    if (!btn) return;
+    if (window.galleryDataSaver) {
+      btn.textContent = "🍃 省通信(タップ再生)";
+      btn.className = "text-[10px] font-extrabold px-2.5 py-1 rounded-full border shrink-0 transition active:scale-95 bg-emerald-500 text-white border-emerald-500 shadow-2xs";
+    } else {
+      btn.textContent = "⚡ 自動再生";
+      btn.className = "text-[10px] font-extrabold px-2.5 py-1 rounded-full border shrink-0 transition active:scale-95 bg-white text-slate-600 border-pink-200";
+    }
+  }
+
+  window.toggleGalleryDataSaver = function() {
+    window.galleryDataSaver = !window.galleryDataSaver;
+    updateDataSaverButtonUI();
+    renderGalleryMasonry();
+  };
+
   window.openPhotoViewerSrc = function(src, caption = "") {
     if (!src) return;
     document.getElementById('photoViewerImg').src = src;
@@ -1205,6 +1264,9 @@
 
   window.onload = function() {
     lucide.createIcons();
+    initNetworkMonitor();
+    openMediaCacheDB(); // 起動と同時にメディアキャッシュDBをウォームアップ
+
     const timeSelect = document.getElementById('spotTime');
     const promoteTimeSelect = document.getElementById('promoteTime');
     for(let i=0; i<24; i++) {
@@ -1216,10 +1278,11 @@
     renderFoodCounterBar();
     updateAllEvalFoodSelectOptions();
 
+    // スプラッシュ表示時間を短縮（1.4秒）して素早く操作開始できるように改善
     setTimeout(() => { 
       document.getElementById('splashTitle').classList.add('hidden'); 
       document.getElementById('userSelectBox').classList.remove('hidden'); 
-    }, 2200);
+    }, 1400);
 
     document.getElementById('spotPhotoInput').addEventListener('change', (e) => {
       const file = e.target.files[0];
@@ -1229,12 +1292,13 @@
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          const MAX_WIDTH = 500;
+          // 弱電波でも軽快に同期できるよう420px・品質0.6に最適化
+          const MAX_WIDTH = 420;
           const scale = Math.min(1, MAX_WIDTH / img.width);
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
           canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          window.currentPhotoBase64 = canvas.toDataURL('image/jpeg', 0.65);
+          window.currentPhotoBase64 = canvas.toDataURL('image/jpeg', 0.6);
           document.getElementById('photoPreview').src = window.currentPhotoBase64;
           document.getElementById('photoPreviewBox').classList.remove('hidden');
         };
@@ -1243,7 +1307,6 @@
       reader.readAsDataURL(file);
     });
 
-    // ギャラリーファイル選択ハンドラ
     document.getElementById('galleryFileInput').addEventListener('change', handleGalleryFileSelect);
 
     let resizeTimer = null;
@@ -1272,7 +1335,6 @@
     initMap(); 
   };
 
-  // ガイドモーダル開閉
   window.openGuideModal = function() {
     document.getElementById('guideModal').classList.remove('hidden');
     lucide.createIcons();
@@ -1559,7 +1621,7 @@
         }
 
         const now = Date.now();
-        if (window.currentUser && now - window.lastLocationUploadMs > 5000) {
+        if (window.currentUser && now - window.lastLocationUploadMs > 8000) {
           window.lastLocationUploadMs = now;
           await saveMyLocationToFirestore(lat, lng, accuracy, false);
         }
@@ -1567,13 +1629,12 @@
       () => {},
       {
         enableHighAccuracy: true,
-        maximumAge: 3000,
+        maximumAge: 5000,
         timeout: 15000
       }
     );
   }
 
-  // 現在地ボタン（あつきねこのみ6秒以内に3回押しでメンバー位置確認の隠しコマンド発動）
   window.locateUser = function() {
     window.locationPressCount += 1;
 
@@ -1695,7 +1756,6 @@
     const container = document.getElementById('evalFoodRowsContainer');
     const rows = container.querySelectorAll('.eval-food-row');
     if (rows.length <= 1) {
-      // 最後の1行はリセットするだけ
       const row = rows[0];
       row.querySelector('.eval-food-type-select').value = "";
       row.querySelector('.eval-food-count-select').value = "1";
@@ -1711,13 +1771,17 @@
 
   function initMap() {
     window.map = L.map('map', { zoomControl: false, tap: false }).setView([34.25, 133.00], 10);
-    L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', { maxZoom: 18, className: 'pale-map-tiles' }).addTo(window.map);
+    L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      className: 'pale-map-tiles',
+      keepBuffer: 4 // 弱電波時でも周辺タイルをメモリ保持して白抜けを防止
+    }).addTo(window.map);
     window.map.on('click', e => openAddModal(e.latlng.lat, e.latlng.lng));
 
     startBackgroundLocationSync();
 
-    // 更新ログ購読
-    onSnapshot(logsQuery, (snap) => {
+    // 更新ログ購読（メタデータのみの重複発火をスキップして軽量化）
+    onSnapshot(logsQuery, { includeMetadataChanges: false }, (snap) => {
       const logs = [];
       snap.forEach(d => {
         logs.push({ id: d.id, ...d.data() });
@@ -1729,7 +1793,7 @@
     });
 
     // グルメ設定購読
-    onSnapshot(foodConfigDocRef, (docSnap) => {
+    onSnapshot(foodConfigDocRef, { includeMetadataChanges: false }, (docSnap) => {
       if (docSnap.exists() && Array.isArray(docSnap.data().items) && docSnap.data().items.length > 0) {
         window.foodCategories = docSnap.data().items;
       } else {
@@ -1742,8 +1806,8 @@
       }
     });
 
-    // ギャラリー購読
-    onSnapshot(galleryQuery, (snap) => {
+    // ギャラリー購読（キャッシュから即座に発火し、動画の事前ウォームアップも開始）
+    onSnapshot(galleryQuery, { includeMetadataChanges: false }, (snap) => {
       const items = [];
       snap.forEach(d => {
         items.push({ id: d.id, ...d.data() });
@@ -1751,6 +1815,9 @@
       window.galleryItems = items;
 
       updateGalleryCountBadge();
+
+      // すでに端末内のIndexedDBに保存済みの動画をメモリURLへ即展開（0ms再生準備）
+      hydrateCachedVideosToMemory(items);
 
       if (window.currentMainTab === 'gallery') {
         renderGalleryMasonry();
@@ -1760,8 +1827,8 @@
       }
     });
 
-    // ピン購読
-    onSnapshot(q, (snapshot) => {
+    // ピン購読（ローカルキャッシュから即座に発火）
+    onSnapshot(q, { includeMetadataChanges: false }, (snapshot) => {
       window.spots = [];
       snapshot.forEach(d => {
         const data = d.data();
@@ -1810,11 +1877,30 @@
     });
   }
 
+  // IndexedDBにキャッシュ済みの動画をメモリ上のBlob URLへ展開しておく
+  async function hydrateCachedVideosToMemory(items) {
+    const videos = items.filter(it => it.type === 'video' && !window.videoBlobUrlCache[it.id]);
+    for (const v of videos) {
+      const cachedBlob = await getCachedVideoBlob(v.id);
+      if (cachedBlob && !window.videoBlobUrlCache[v.id]) {
+        window.videoBlobUrlCache[v.id] = URL.createObjectURL(cachedBlob);
+        // すでにギャラリー表示中なら即座にvideo要素へセットして再生開始
+        const vidEl = document.querySelector(`video[data-media-id="${v.id}"]`);
+        if (vidEl && (!vidEl.src || vidEl.src === window.location.href)) {
+          vidEl.src = window.videoBlobUrlCache[v.id];
+          vidEl.muted = true;
+          vidEl.play().catch(() => {});
+          const loader = document.getElementById(`vid-loader-${v.id}`);
+          if (loader) loader.classList.add('hidden');
+        }
+      }
+    }
+  }
+
   // ========================================================
-  // ギャラリー機能（スポット写真の自動統合、100MB動画保存、チャンク分割、Masonry、自動再生、いいね順、全画面）
+  // ギャラリー機能（弱電波対策：IndexedDB永続キャッシュ・逐次低負荷ロード・サムネ即時表示）
   // ========================================================
 
-  // ピンに登録済みの写真もギャラリーアイテムとして統合
   function getCombinedGalleryItems() {
     const spotPhotoItems = window.spots
       .filter(s => s.photo && typeof s.photo === 'string')
@@ -1902,7 +1988,6 @@
       return;
     }
 
-    // 動画サイズチェック（100MB上限）
     const maxVideoBytes = 100 * 1024 * 1024;
     if (isVideo && file.size > maxVideoBytes) {
       alert(`動画サイズが大きすぎます (${(file.size / 1024 / 1024).toFixed(1)}MB)。\n100MB以下の動画を選んでください。`);
@@ -1925,7 +2010,8 @@
       reader.onload = (ev) => {
         const img = new Image();
         img.onload = () => {
-          const MAX_DIM = 900;
+          // 弱電波でも軽快に表示・同期されるよう760px・画質0.72に最適化
+          const MAX_DIM = 760;
           const scale = Math.min(1, MAX_DIM / Math.max(img.width, img.height));
           const w = Math.round(img.width * scale);
           const h = Math.round(img.height * scale);
@@ -1933,7 +2019,7 @@
           canvas.width = w;
           canvas.height = h;
           canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
 
           window.selectedGalleryMeta = {
             type: 'image',
@@ -1962,7 +2048,7 @@
         const dur = previewVid.duration || 0;
 
         const capturePoster = () => {
-          const MAX_THUMB = 420;
+          const MAX_THUMB = 360;
           const scale = Math.min(1, MAX_THUMB / Math.max(vw, vh));
           const tw = Math.max(1, Math.round(vw * scale));
           const th = Math.max(1, Math.round(vh * scale));
@@ -1970,7 +2056,7 @@
           canvas.width = tw;
           canvas.height = th;
           canvas.getContext('2d').drawImage(previewVid, 0, 0, tw, th);
-          const poster = canvas.toDataURL('image/jpeg', 0.65);
+          const poster = canvas.toDataURL('image/jpeg', 0.58);
           window.selectedGalleryMeta = {
             type: 'video',
             width: vw,
@@ -2002,7 +2088,6 @@
     }
   }
 
-  // 大容量ファイル(最大100MB)でもメモリ負荷を抑えて1チャンクずつBase64変換するヘルパー
   function blobSliceToBase64(blobSlice) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -2059,9 +2144,8 @@
         setGalleryUploadProgress("完了！", 100);
         await recordActivityLog("ギャラリーに写真を投稿", caption || `${dateTag} の写真`);
       } else {
-        // 動画：最大100MB対応のため3の倍数バイト(450KBバイナリ≒600KB Base64)単位でスライスしながら逐次保存
         const file = window.selectedGalleryFile;
-        const BINARY_CHUNK_SIZE = 450000; // 3の倍数にしてBase64パディング(=)を回避
+        const BINARY_CHUNK_SIZE = 450000;
         const chunkCount = Math.ceil(file.size / BINARY_CHUNK_SIZE);
 
         const mediaRef = doc(galleryCollection);
@@ -2111,7 +2195,9 @@
           timeLabel
         });
 
+        // 投稿者自身の端末にも永続キャッシュ保存（再読込ゼロ）
         window.videoBlobUrlCache[mediaId] = URL.createObjectURL(file);
+        await putCachedVideoBlob(mediaId, file);
 
         setGalleryUploadProgress("完了！", 100);
         await recordActivityLog("ギャラリーに動画を投稿", caption || `${dateTag} の動画`);
@@ -2120,14 +2206,15 @@
       closeGalleryUploadModal();
     } catch (err) {
       console.error(err);
-      alert("保存に失敗しました。通信環境をご確認のうえ再度お試しください。");
+      alert("保存に失敗しました。電波の良い場所で再度お試しください。");
       submitBtn.disabled = false;
       cancelBtn.disabled = false;
     }
   };
 
-  // 動画チャンクを結合してBlob URLを生成（キャッシュ付き・大容量高速結合対応）
-  async function loadVideoBlobUrl(item) {
+  // ★ 弱電波対応の段階的・キャッシュ優先動画ローダー
+  // 1) メモリキャッシュ -> 2) IndexedDB永続キャッシュ -> 3) チャンク少量並列取得＆進捗表示＆IndexedDB保存
+  async function loadVideoBlobUrl(item, priority = false) {
     if (!item || item.type !== 'video') return null;
     if (window.videoBlobUrlCache[item.id]) {
       return window.videoBlobUrlCache[item.id];
@@ -2138,14 +2225,25 @@
 
     const promise = (async () => {
       try {
+        // 1. 端末内のIndexedDBから即座に復元（通信ゼロ）
+        const cachedBlob = await getCachedVideoBlob(item.id);
+        if (cachedBlob) {
+          const blobUrl = URL.createObjectURL(cachedBlob);
+          window.videoBlobUrlCache[item.id] = blobUrl;
+          return blobUrl;
+        }
+
         const count = item.chunkCount || 0;
         if (count <= 0) return null;
 
-        // 10チャンクずつ並列取得してメモリスパイクを抑制
+        // 2. 弱電波でもタイムアウトや帯域飽和を起こさないよう3チャンクずつ取得＆進捗表示
+        const CONCURRENCY = priority ? 4 : 2;
         const byteArrays = [];
-        for (let i = 0; i < count; i += 10) {
+        let loadedChunks = 0;
+
+        for (let i = 0; i < count; i += CONCURRENCY) {
           const batchPromises = [];
-          for (let j = i; j < Math.min(count, i + 10); j++) {
+          for (let j = i; j < Math.min(count, i + CONCURRENCY); j++) {
             batchPromises.push(getDoc(doc(galleryChunksCollection, `${item.id}_${j}`)));
           }
           const snaps = await Promise.all(batchPromises);
@@ -2158,14 +2256,34 @@
               arr[k] = byteChars.charCodeAt(k);
             }
             byteArrays.push(arr);
+            loadedChunks++;
+          }
+
+          const pct = Math.round((loadedChunks / count) * 100);
+          window.videoProgressMap[item.id] = pct;
+
+          // カード側の進捗バッジを更新
+          const cardPctEl = document.getElementById(`vid-pct-${item.id}`);
+          if (cardPctEl) cardPctEl.textContent = `${pct}%`;
+
+          // 全画面ビューア側の進捗を更新
+          if (window.currentViewerMediaId === item.id) {
+            const gvTxt = document.getElementById('gvVideoLoadingText');
+            if (gvTxt) gvTxt.textContent = `動画を読み込み中... (${pct}%)`;
           }
         }
 
         const blob = new Blob(byteArrays, { type: item.mimeType || 'video/mp4' });
         const blobUrl = URL.createObjectURL(blob);
         window.videoBlobUrlCache[item.id] = blobUrl;
+        delete window.videoProgressMap[item.id];
+
+        // 端末内IndexedDBへ永続保存（次回以降は通信不要）
+        await putCachedVideoBlob(item.id, blob);
+
         return blobUrl;
       } catch (e) {
+        delete window.videoProgressMap[item.id];
         return null;
       } finally {
         delete window.videoLoadingPromises[item.id];
@@ -2174,6 +2292,48 @@
 
     window.videoLoadingPromises[item.id] = promise;
     return promise;
+  }
+
+  // 画面内の動画を1本ずつ順番にバックグラウンド読込（同時に複数本DLして電波が詰まるのを防止）
+  function enqueueBackgroundVideoLoad(mediaId) {
+    if (window.videoBlobUrlCache[mediaId] || window.videoLoadingPromises[mediaId]) return;
+    if (!window.activeVideoDownloadQueue.includes(mediaId)) {
+      window.activeVideoDownloadQueue.push(mediaId);
+    }
+    processBackgroundVideoQueue();
+  }
+
+  async function processBackgroundVideoQueue() {
+    if (window.isDownloadingVideoQueue) return;
+    window.isDownloadingVideoQueue = true;
+
+    try {
+      while (window.activeVideoDownloadQueue.length > 0) {
+        if (window.currentMainTab !== 'gallery') {
+          window.activeVideoDownloadQueue = [];
+          break;
+        }
+        const mediaId = window.activeVideoDownloadQueue.shift();
+        const item = window.galleryItems.find(x => x.id === mediaId);
+        if (!item) continue;
+
+        const blobUrl = await loadVideoBlobUrl(item, false);
+        if (blobUrl) {
+          const currentVid = document.querySelector(`video[data-media-id="${mediaId}"]`);
+          if (currentVid) {
+            if (currentVid.src !== blobUrl) {
+              currentVid.src = blobUrl;
+            }
+            currentVid.muted = true;
+            currentVid.play().catch(() => {});
+            const loader = document.getElementById(`vid-loader-${mediaId}`);
+            if (loader) loader.classList.add('hidden');
+          }
+        }
+      }
+    } finally {
+      window.isDownloadingVideoQueue = false;
+    }
   }
 
   window.setGalleryFilter = function(filterKey) {
@@ -2201,26 +2361,17 @@
         const mediaId = video.dataset.mediaId;
 
         if (entry.isIntersecting) {
-          if (!video.src || video.src === window.location.href) {
-            const item = window.galleryItems.find(x => x.id === mediaId);
-            if (item) {
-              loadVideoBlobUrl(item).then(blobUrl => {
-                if (!blobUrl) return;
-                const currentVid = document.querySelector(`video[data-media-id="${mediaId}"]`);
-                if (currentVid) {
-                  if (currentVid.src !== blobUrl) {
-                    currentVid.src = blobUrl;
-                  }
-                  currentVid.muted = true;
-                  currentVid.play().catch(() => {});
-                  const loader = document.getElementById(`vid-loader-${mediaId}`);
-                  if (loader) loader.classList.add('hidden');
-                }
-              });
-            }
-          } else {
+          // キャッシュ済みなら省通信モード中でも即座に自動再生
+          if (window.videoBlobUrlCache[mediaId]) {
+            const blobUrl = window.videoBlobUrlCache[mediaId];
+            if (video.src !== blobUrl) video.src = blobUrl;
             video.muted = true;
             video.play().catch(() => {});
+            const loader = document.getElementById(`vid-loader-${mediaId}`);
+            if (loader) loader.classList.add('hidden');
+          } else if (!window.galleryDataSaver) {
+            // 標準モード時は1本ずつ順番に軽量バックグラウンド取得
+            enqueueBackgroundVideoLoad(mediaId);
           }
         } else {
           if (!video.paused) {
@@ -2230,8 +2381,8 @@
       });
     }, {
       root: scrollArea,
-      rootMargin: '120px 0px',
-      threshold: 0.1
+      rootMargin: '80px 0px',
+      threshold: 0.15
     });
 
     document.querySelectorAll('.gallery-feed-video').forEach(v => {
@@ -2239,7 +2390,6 @@
     });
   }
 
-  // スポット写真の自然な縦横比を取得してキャッシュする
   window.onSpotGalleryImgLoad = function(spotId, imgEl) {
     if (!spotId || !imgEl || !imgEl.naturalWidth || !imgEl.naturalHeight) return;
     if (!window.spotImageDimensionsCache[spotId]) {
@@ -2264,7 +2414,6 @@
       items = items.filter(it => it.type === window.galleryFilter);
     }
 
-    // いいね合計が多い順に優先的に上へ（同数なら新着順）
     items.sort((a, b) => {
       const likesA = Array.isArray(a.likes) ? a.likes.length : 0;
       const likesB = Array.isArray(b.likes) ? b.likes.length : 0;
@@ -2308,22 +2457,28 @@
       if (item.type === 'video') {
         const cachedUrl = window.videoBlobUrlCache[item.id] || "";
         const posterAttr = item.poster ? `poster="${item.poster}"` : "";
+        const pct = window.videoProgressMap[item.id] || 0;
+        const loaderLabel = window.galleryDataSaver
+          ? `<i data-lucide="play-circle" class="w-3.5 h-3.5 text-pink-300"></i><span>タップ再生</span>`
+          : `<i data-lucide="loader" class="w-3 h-3 animate-spin"></i><span id="vid-pct-${item.id}">${pct > 0 ? pct + '%' : '読込中'}</span>`;
+
         mediaHtml = `
+          ${item.poster ? `<img src="${item.poster}" alt="" decoding="async" class="absolute inset-0 w-full h-full object-cover">` : ''}
           <video
             class="gallery-feed-video absolute inset-0 w-full h-full object-cover"
             data-media-id="${item.id}"
             ${cachedUrl ? `src="${cachedUrl}"` : ''}
             ${posterAttr}
-            autoplay muted loop playsinline webkit-playsinline preload="auto"
+            autoplay muted loop playsinline webkit-playsinline preload="metadata"
           ></video>
           ${!cachedUrl ? `
-            <div id="vid-loader-${item.id}" class="absolute inset-0 flex items-center justify-center bg-black/20 pointer-events-none">
-              <div class="bg-black/60 text-white text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 backdrop-blur-xs">
-                <i data-lucide="loader" class="w-3 h-3 animate-spin"></i>読込中
+            <div id="vid-loader-${item.id}" class="absolute inset-0 flex items-center justify-center bg-black/15 pointer-events-none">
+              <div class="bg-black/65 text-white text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 backdrop-blur-xs">
+                ${loaderLabel}
               </div>
             </div>` : ''}
           <div class="absolute top-2 left-2 bg-black/55 backdrop-blur-xs text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full flex items-center gap-1 pointer-events-none">
-            <span class="w-1.5 h-1.5 rounded-full bg-rose-400 live-dot inline-block"></span>VIDEO
+            <span class="w-1.5 h-1.5 rounded-full ${cachedUrl ? 'bg-emerald-400' : 'bg-rose-400 live-dot'} inline-block"></span>${cachedUrl ? '⚡保存済' : 'VIDEO'}
           </div>`;
       } else {
         const onloadAttr = item.isSpotPhoto ? `onload="onSpotGalleryImgLoad('${item.spotId}', this)"` : '';
@@ -2335,6 +2490,7 @@
             src="${item.dataUrl}"
             alt="${escapeHtml(item.caption || '旅の写真')}"
             loading="lazy"
+            decoding="async"
             ${onloadAttr}
             class="absolute inset-0 w-full h-full object-cover"
           >
@@ -2350,7 +2506,6 @@
         <div onclick="openGalleryViewer('${item.id}')" class="relative w-full bg-slate-900 cursor-pointer overflow-hidden" style="padding-bottom: ${padPercent}%;">
           ${mediaHtml}
           ${rankBadge}
-          <!-- 下部グラデーションオーバーレイ（SNS風） -->
           <div class="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/75 via-black/30 to-transparent pointer-events-none"></div>
           <div class="absolute inset-x-2 bottom-2 flex items-end justify-between gap-1.5">
             <div class="min-w-0 flex-1 pointer-events-none">
@@ -2385,7 +2540,6 @@
 
     const user = window.currentUser || 'メンバー';
 
-    // スポット由来の写真の場合
     if (mediaId.startsWith('spot_')) {
       const spotId = mediaId.slice(5);
       const spot = window.spots.find(s => s.id === spotId);
@@ -2401,7 +2555,6 @@
       return;
     }
 
-    // ギャラリー直接投稿アイテムの場合
     const item = window.galleryItems.find(x => x.id === mediaId);
     if (!item) return;
 
@@ -2425,6 +2578,7 @@
     const imgEl = document.getElementById('gvImage');
     const vidEl = document.getElementById('gvVideo');
     const loadEl = document.getElementById('gvVideoLoading');
+    const loadTxt = document.getElementById('gvVideoLoadingText');
 
     document.querySelectorAll('.gallery-feed-video').forEach(v => v.pause());
 
@@ -2444,6 +2598,7 @@
       imgEl.src = item.dataUrl;
       imgEl.classList.remove('hidden');
     } else {
+      // タップされた動画は最優先(priority=true)でIndexedDBまたは通信から取得
       const cached = window.videoBlobUrlCache[item.id];
       if (cached) {
         vidEl.src = cached;
@@ -2454,8 +2609,9 @@
           vidEl.play().catch(() => {});
         });
       } else {
+        if (loadTxt) loadTxt.textContent = "動画を読み込み中...";
         loadEl.classList.remove('hidden');
-        const blobUrl = await loadVideoBlobUrl(item);
+        const blobUrl = await loadVideoBlobUrl(item, true);
         if (window.currentViewerMediaId !== mediaId) return;
         loadEl.classList.add('hidden');
         if (blobUrl) {
@@ -2544,6 +2700,7 @@
         URL.revokeObjectURL(window.videoBlobUrlCache[mediaId]);
         delete window.videoBlobUrlCache[mediaId];
       }
+      await deleteCachedVideoBlob(mediaId);
       await recordActivityLog("ギャラリーから削除", item.caption || (item.type === 'video' ? '動画' : '写真'));
     } catch (e) {
       alert("削除に失敗しました。");
@@ -2644,10 +2801,14 @@
 
     const dist = calcStraightDistance(depStation.lat, depStation.lng, arrStation.lat, arrStation.lng);
 
+    if (!navigator.onLine) {
+      return { coords: [[depStation.lat, depStation.lng], [arrStation.lat, arrStation.lng]], distance: dist, isRail: false };
+    }
+
     try {
       const brouterUrl = `https://brouter.de/brouter?lonlats=${depStation.lng},${depStation.lat}|${arrStation.lng},${arrStation.lat}&profile=rail&alternativeidx=0&format=geojson`;
       const ctrl1 = new AbortController();
-      const t1 = setTimeout(() => ctrl1.abort(), 7000);
+      const t1 = setTimeout(() => ctrl1.abort(), 3500);
       const res1 = await fetch(brouterUrl, { signal: ctrl1.signal });
       clearTimeout(t1);
 
@@ -2674,7 +2835,7 @@
       const minLng = Math.min(depStation.lng, arrStation.lng) - pad;
       const maxLng = Math.max(depStation.lng, arrStation.lng) + pad;
 
-      const query = `[out:json][timeout:15];way["railway"~"rail|subway|light_rail|tram|narrow_gauge|monorail"](${minLat},${minLng},${maxLat},${maxLng});out geom;`;
+      const query = `[out:json][timeout:8];way["railway"~"rail|subway|light_rail|tram|narrow_gauge|monorail"](${minLat},${minLng},${maxLat},${maxLng});out geom;`;
       const endpoints = [
         "https://overpass-api.de/api/interpreter",
         "https://overpass.kumi.systems/api/interpreter"
@@ -2683,7 +2844,7 @@
       for (const endpoint of endpoints) {
         try {
           const ctrl2 = new AbortController();
-          const t2 = setTimeout(() => ctrl2.abort(), 14000);
+          const t2 = setTimeout(() => ctrl2.abort(), 6000);
           const res = await fetch(endpoint, {
             method: "POST",
             body: query,
@@ -2796,8 +2957,9 @@
       return window.routeCache[cacheKey];
     }
 
-    if (mode === 'plane') {
-      const dist = calcStraightDistance(spotA.lat, spotA.lng, spotB.lat, spotB.lng);
+    const dist = calcStraightDistance(spotA.lat, spotA.lng, spotB.lat, spotB.lng);
+
+    if (mode === 'plane' || !navigator.onLine) {
       const res = {
         coords: [[spotA.lat, spotA.lng], [spotB.lat, spotB.lng]],
         distance: dist,
@@ -2805,15 +2967,17 @@
         isStraight: true,
         mode: mode
       };
-      window.routeCache[cacheKey] = res;
-      saveCache("shimaneko_route_cache_v2", window.routeCache);
+      if (mode === 'plane') {
+        window.routeCache[cacheKey] = res;
+        saveCache("shimaneko_route_cache_v2", window.routeCache);
+      }
       return res;
     }
 
     const profile = mode === 'walk' ? 'foot' : (mode === 'bike' ? 'bike' : 'driving');
     const url = `https://router.project-osrm.org/route/v1/${profile}/${spotA.lng},${spotA.lat};${spotB.lng},${spotB.lat}?overview=simplified&geometries=geojson`;
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5000);
+    const timer = setTimeout(() => controller.abort(), 2500); // 弱電波時でも2.5秒で見切って即座に線を表示
 
     try {
       const response = await fetch(url, { signal: controller.signal });
@@ -2837,7 +3001,6 @@
       clearTimeout(timer);
     }
 
-    const dist = calcStraightDistance(spotA.lat, spotA.lng, spotB.lat, spotB.lng);
     return {
       coords: [[spotA.lat, spotA.lng], [spotB.lat, spotB.lng]],
       distance: dist,
@@ -2854,6 +3017,25 @@
     document.getElementById('mapRouteLabel').textContent = `${window.currentDayTab} のルート表示中`;
 
     const activeSpots = daySpots.filter(s => s.status !== 'cancel' && !isConsiderSpot(s));
+
+    // まずキャッシュ済み区間または仮の直線ルートを0msで即座に地図へ仮描画（体感待ち時間ゼロ）
+    window.routeLayers.forEach(layer => window.map.removeLayer(layer));
+    window.routeLayers = [];
+    for (let i = 0; i < activeSpots.length - 1; i++) {
+      const sA = activeSpots[i];
+      const sB = activeSpots[i + 1];
+      const mode = sA.transportToNext || '';
+      const cacheKey = `${sA.lat.toFixed(5)},${sA.lng.toFixed(5)}_${sB.lat.toFixed(5)},${sB.lng.toFixed(5)}_${mode || 'car'}`;
+      const cached = window.routeCache[cacheKey];
+      const coords = cached ? cached.coords : [[sA.lat, sA.lng], [sB.lat, sB.lng]];
+      const line = L.polyline(coords, {
+        color: mode === 'train' ? '#8b5cf6' : '#0ea5e9',
+        weight: 4,
+        opacity: cached ? 0.85 : 0.45,
+        dashArray: cached ? null : '6, 6'
+      }).addTo(window.map);
+      window.routeLayers.push(line);
+    }
 
     const segmentPromises = [];
     for (let i = 0; i < activeSpots.length - 1; i++) {
@@ -3046,30 +3228,34 @@
 
     ul.innerHTML = `<li class="p-2 text-slate-400">検索中...</li>`;
     const queryStr = raw.endsWith('駅') ? raw : `${raw} 駅`;
-    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(queryStr)}&countrycodes=jp`);
-    const data = await res.json();
+    try {
+      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(queryStr)}&countrycodes=jp`);
+      const data = await res.json();
 
-    ul.innerHTML = "";
-    if (data.length > 0) {
-      data.slice(0, 5).forEach(item => {
-        const stName = item.display_name.split(',')[0];
-        const li = document.createElement('li');
-        li.className = "p-2 hover:bg-purple-50 cursor-pointer flex justify-between items-center";
-        li.innerHTML = `<span class="font-bold text-slate-700">🚉 ${stName}</span><span class="text-[10px] bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full">選択</span>`;
-        li.onclick = () => {
-          document.getElementById(`${type}StationName`).value = stName;
-          document.getElementById(`${type}StationLat`).value = item.lat;
-          document.getElementById(`${type}StationLng`).value = item.lon;
-          inputEl.value = stName;
-          const lbl = document.getElementById(`${type}StationSelectedLabel`);
-          lbl.textContent = `✓ 選択済: ${stName}`;
-          lbl.classList.remove('hidden');
-          ul.innerHTML = "";
-        };
-        ul.appendChild(li);
-      });
-    } else {
-      ul.innerHTML = `<li class="p-2 text-slate-400">駅が見つかりませんでした</li>`;
+      ul.innerHTML = "";
+      if (data.length > 0) {
+        data.slice(0, 5).forEach(item => {
+          const stName = item.display_name.split(',')[0];
+          const li = document.createElement('li');
+          li.className = "p-2 hover:bg-purple-50 cursor-pointer flex justify-between items-center";
+          li.innerHTML = `<span class="font-bold text-slate-700">🚉 ${stName}</span><span class="text-[10px] bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full">選択</span>`;
+          li.onclick = () => {
+            document.getElementById(`${type}StationName`).value = stName;
+            document.getElementById(`${type}StationLat`).value = item.lat;
+            document.getElementById(`${type}StationLng`).value = item.lon;
+            inputEl.value = stName;
+            const lbl = document.getElementById(`${type}StationSelectedLabel`);
+            lbl.textContent = `✓ 選択済: ${stName}`;
+            lbl.classList.remove('hidden');
+            ul.innerHTML = "";
+          };
+          ul.appendChild(li);
+        });
+      } else {
+        ul.innerHTML = `<li class="p-2 text-slate-400">駅が見つかりませんでした</li>`;
+      }
+    } catch (e) {
+      ul.innerHTML = `<li class="p-2 text-rose-400">通信が不安定です。少し待って再検索してください</li>`;
     }
   };
 
@@ -3104,22 +3290,28 @@
   window.executeSearch = async function() {
     const val = document.getElementById('searchInput').value.trim();
     if(!val) return;
-    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(val)}`);
-    const data = await res.json();
-    const ul = document.getElementById('searchResults'); ul.innerHTML = "";
-    if(data.length > 0) {
-      data.slice(0, 5).forEach(item => {
-        const li = document.createElement('li');
-        li.className = "p-3 hover:bg-sky-50 cursor-pointer flex justify-between items-center";
-        li.innerHTML = `<span>${item.display_name.split(',')[0]}</span><span class="text-[10px] bg-sky-100 text-sky-600 px-2 py-1 rounded">ピンを打つ</span>`;
-        li.onclick = () => {
-          window.map.flyTo([item.lat, item.lon], 16);
-          document.getElementById('searchContainer').classList.add('hidden');
-          openAddModal(item.lat, item.lon, item.display_name.split(',')[0]);
-        };
-        ul.appendChild(li);
-      });
-    } else { ul.innerHTML = "<li class='p-3 text-slate-400'>見つかりませんでした</li>"; }
+    const ul = document.getElementById('searchResults');
+    ul.innerHTML = "<li class='p-3 text-slate-400'>検索中...</li>";
+    try {
+      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(val)}`);
+      const data = await res.json();
+      ul.innerHTML = "";
+      if(data.length > 0) {
+        data.slice(0, 5).forEach(item => {
+          const li = document.createElement('li');
+          li.className = "p-3 hover:bg-sky-50 cursor-pointer flex justify-between items-center";
+          li.innerHTML = `<span>${item.display_name.split(',')[0]}</span><span class="text-[10px] bg-sky-100 text-sky-600 px-2 py-1 rounded">ピンを打つ</span>`;
+          li.onclick = () => {
+            window.map.flyTo([item.lat, item.lon], 16);
+            document.getElementById('searchContainer').classList.add('hidden');
+            openAddModal(item.lat, item.lon, item.display_name.split(',')[0]);
+          };
+          ul.appendChild(li);
+        });
+      } else { ul.innerHTML = "<li class='p-3 text-slate-400'>見つかりませんでした</li>"; }
+    } catch (e) {
+      ul.innerHTML = "<li class='p-3 text-rose-400'>通信が不安定です</li>";
+    }
   };
 
   window.switchMainTab = function(tab) {
@@ -3220,7 +3412,7 @@
         ? '💡 検討リスト'
         : (spot.priority === 'reserved' ? '✅ 予約済み' : ('★'.repeat(spot.priority||1)));
       let urlsHtml = (spot.urls || []).filter(u=>u).map(u => `<a href="${u}" target="_blank" class="text-sky-500 underline block mt-0.5">🔗 URLを開く</a>`).join('');
-      let photoHtml = spot.photo ? `<img src="${spot.photo}" onclick="event.stopPropagation(); openSpotPhotoViewer('${spot.id}')" class="w-full max-h-28 object-cover rounded-lg my-1 border border-slate-200 cursor-zoom-in" title="タップで全体を表示">` : '';
+      let photoHtml = spot.photo ? `<img src="${spot.photo}" loading="lazy" decoding="async" onclick="event.stopPropagation(); openSpotPhotoViewer('${spot.id}')" class="w-full max-h-28 object-cover rounded-lg my-1 border border-slate-200 cursor-zoom-in" title="タップで全体を表示">` : '';
 
       const sameTimeList = window.spots.filter(s => !isConsiderSpot(s) && s.date === spot.date && s.time === spot.time);
       const orderLabel = (!isConsider && sameTimeList.length > 1) ? ` ${toCircledNum(sameTimeList.findIndex(s => s.id === spot.id) + 1)}` : '';
@@ -3305,7 +3497,7 @@
       const likes = Array.isArray(spot.likes) ? spot.likes : [];
       const iLiked = likes.includes(window.currentUser);
       const urlsHtml = (spot.urls || []).filter(u=>u).map(u => `<a href="${u}" target="_blank" class="text-sky-600 hover:underline inline-flex items-center gap-1 mt-1 break-all bg-sky-50 px-2 py-1 rounded-md w-full font-semibold"><i data-lucide="external-link" class="w-3 h-3"></i>URLをひらく</a>`).join('');
-      const photoHtml = spot.photo ? `<img src="${spot.photo}" onclick="event.stopPropagation(); openSpotPhotoViewer('${spot.id}')" class="mt-2 rounded-xl max-h-44 object-cover w-full border border-slate-200 shadow-xs cursor-zoom-in" title="タップで全体を表示">` : '';
+      const photoHtml = spot.photo ? `<img src="${spot.photo}" loading="lazy" decoding="async" onclick="event.stopPropagation(); openSpotPhotoViewer('${spot.id}')" class="mt-2 rounded-xl max-h-44 object-cover w-full border border-slate-200 shadow-xs cursor-zoom-in" title="タップで全体を表示">` : '';
 
       const likesBadges = likes.length > 0
         ? likes.map(u => `<span class="text-[9px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-full font-bold">👍 ${u}</span>`).join(' ')
@@ -3471,7 +3663,7 @@
 
       let prioText = spot.priority === 'reserved' ? '✅ 予約済み' : ('★'.repeat(spot.priority||1) + '☆'.repeat(3-(spot.priority||1)));
       let urlsHtml = (spot.urls || []).filter(u=>u).map(u => `<a href="${u}" target="_blank" class="text-sky-500 hover:underline inline-flex items-center gap-1 mt-1 break-all bg-sky-50 px-2 py-1 rounded-md w-full font-semibold"><i data-lucide="external-link" class="w-3 h-3"></i>URLをひらく</a>`).join('');
-      let photoHtml = spot.photo ? `<img src="${spot.photo}" onclick="event.stopPropagation(); openSpotPhotoViewer('${spot.id}')" class="mt-2 rounded-xl max-h-44 object-cover w-full border border-slate-200 shadow-xs cursor-zoom-in" title="タップで全体を表示">` : '';
+      let photoHtml = spot.photo ? `<img src="${spot.photo}" loading="lazy" decoding="async" onclick="event.stopPropagation(); openSpotPhotoViewer('${spot.id}')" class="mt-2 rounded-xl max-h-44 object-cover w-full border border-slate-200 shadow-xs cursor-zoom-in" title="タップで全体を表示">` : '';
       
       let evalsHtml = "";
       if (Array.isArray(spot.evaluations) && spot.evaluations.length > 0) {
@@ -3540,7 +3732,7 @@
           <div class="absolute left-3.5 top-0 bottom-0 w-0.5 border-l-2 border-dashed border-sky-300"></div>
           <div class="flex items-center gap-2">
             <span id="dist-badge-${spot.id}" class="text-[10px] font-extrabold text-sky-700 bg-sky-100/90 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
-              <i data-lucide="loader" class="w-3 h-3 animate-spin"></i> ルート計算中 (直線 ${straightDist})
+              <i data-lucide="arrow-down" class="w-3 h-3"></i> 約 ${straightDist}
             </span>
           </div>
           ${trainInfoHtml}
@@ -4016,7 +4208,6 @@
     const ratingVal = parseInt(document.getElementById('evalRating').value);
     const commentVal = document.getElementById('evalComment').value.trim();
 
-    // 選択された複数種類の食べ物を集約（同じ種類が2行選ばれていたら個数を合算）
     const foodMap = new Map();
     document.querySelectorAll('#evalFoodRowsContainer .eval-food-row').forEach(row => {
       const fType = row.querySelector('.eval-food-type-select').value;
